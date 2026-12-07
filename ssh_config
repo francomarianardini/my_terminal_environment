@@ -1,0 +1,19 @@
+Host git.hpc.isti.cnr.it
+HostName git.hpc.isti.cnr.it
+PreferredAuthentications publickey
+IdentityFile ~/.ssh/gitlab_hpc_rsa
+
+Host gitlab.com
+HostName gitlab.com
+PreferredAuthentications publickey
+IdentityFile ~/.ssh/github_rsa
+
+Host github.com
+HostName github.com
+PreferredAuthentications publickey
+IdentityFile ~/.ssh/github_rsa
+
+Host bitbucket.com
+HostName bitbucket.com
+PreferredAuthentications publickey
+IdentityFile ~/.ssh/github_rsa

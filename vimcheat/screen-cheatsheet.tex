@@ -1,0 +1,152 @@
+\documentclass[9pt,landscape,a4paper]{extarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,landscape,margin=0.85cm]{geometry}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{needspace}
+
+% --- terminal/teal palette ---
+\definecolor{s1}{HTML}{0F7B8A}
+\definecolor{s2}{HTML}{1B6FB3}
+\definecolor{s3}{HTML}{3A9D23}
+\definecolor{s4}{HTML}{C26F00}
+\definecolor{sdark}{HTML}{1E2A2E}
+
+\setlength{\columnsep}{0.6cm}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\newcommand{\bsl}{\textbackslash}
+\newcommand{\tld}{\textasciitilde}
+\newcommand{\vbar}{\textbar}
+
+\newcommand{\cheat}[2]{%
+  \needspace{4\baselineskip}%
+  \par\smallskip
+  {\setlength{\fboxsep}{3pt}%
+   \noindent\colorbox{#1}{\makebox[\dimexpr\columnwidth-2\fboxsep\relax][l]{\bfseries\color{white}#2}}}%
+  \par\smallskip}
+
+\newcommand{\kt}[1]{%
+  \begin{tabular}{@{}>{\ttfamily\footnotesize}p{2.7cm}@{\hspace{5pt}}>{\raggedright\arraybackslash\footnotesize}p{5.25cm}@{}}
+  #1
+  \end{tabular}\par}
+
+\newenvironment{cl}{\begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=1pt,parsep=0pt,label=\textcolor{s1}{\footnotesize$\bullet$}]\footnotesize}{\end{itemize}}
+
+\begin{document}
+
+% ---- title banner ----
+{\setlength{\fboxsep}{6pt}%
+\noindent\colorbox{sdark}{\makebox[\dimexpr\textwidth-2\fboxsep\relax][l]{%
+  \color{white}\Large\bfseries GNU Screen Cheatsheet\quad
+  \normalsize\mdseries\color{s1}\tld/.screenrc\_v5 \;\textbar\; Screen 5.x \;\textbar\; \textbf{prefix} = \texttt{C-a}}}}
+\vspace{2pt}
+
+{\footnotesize Every command is the prefix \texttt{C-a} then a key (default bindings; not remapped). \texttt{C-a a} sends a literal \texttt{C-a}. \texttt{C-a ?} shows all bindings.}
+\vspace{3pt}
+
+\begin{multicols}{3}
+
+% ============ WINDOWS ============
+\cheat{s1}{Windows}
+\kt{
+C-a c & create a new window \\
+C-a n \quad Space & next window \\
+C-a p \quad Bksp & previous window \\
+C-a C-a & toggle to last window \\
+C-a 0..9 & switch to window N \\
+C-a ' & select window by name/num \\
+C-a " & pick from window list \\
+C-a A & rename current window \\
+C-a w & list windows (status line) \\
+C-a N & show current window number \\
+C-a k & kill current window \\
+}
+
+% ============ SESSIONS ============
+\cheat{s2}{Sessions \quad\small(detach / attach)}
+\kt{
+C-a d & detach (leaves it running) \\
+C-a D D & detach and logout \\
+screen -ls & list sessions (shell) \\
+screen -r & reattach \\
+screen -r {\itshape name} & reattach a named session \\
+screen -x & attach (shared / multi) \\
+}
+\footnotesize\textit{autodetach on: auto-detaches if the terminal dies.}\par
+
+% ============ SPLITS ============
+\cheat{s3}{Splits \& Regions}
+\kt{
+C-a S & split horizontally \\
+C-a \vbar & split vertically \\
+C-a Tab & move focus to next region \\
+C-a X & close current region \\
+C-a Q & close all regions but current \\
+C-a F & fit window to region size \\
+C-a :resize & resize the region \\
+C-a :mousetrack on & click to focus regions (this window) \\
+}
+
+% ============ COPY ============
+\cheat{s4}{Copy \& Scrollback}
+\kt{
+C-a [ & enter copy / scrollback mode \\
+Space & set start, then end = copy \\
+C-a ] & paste copied text \\
+C-a \{ \} & copy/paste a history line \\
+}
+\footnotesize\textit{in copy mode: vi motions (h\,j\,k\,l, w\,b, G) and / to search. 10000-line scrollback.}\par
+
+% ============ LOG/MONITOR ============
+\cheat{s1}{Logging \& Monitoring}
+\kt{
+C-a H & toggle logging of window \\
+C-a M & toggle activity monitor \\
+C-a \_ & toggle silence monitor \\
+}
+\footnotesize\textit{your config turns logging ON for every new window; activity monitoring is OFF (toggle per window with \texttt{C-a M}).}\par
+
+% ============ MISC ============
+\cheat{s2}{Misc}
+\kt{
+C-a : & command line (colon) \\
+C-a ? & show key bindings (help) \\
+C-a l & refresh / redraw display \\
+C-a C & clear the screen \\
+C-a x & lock the terminal \\
+C-a i & info about current window \\
+C-a a & send a literal C-a \\
+C-a \bsl & quit (kill all, exit) \\
+}
+
+% ============ CONFIG ============
+\cheat{s3}{Your .screenrc\_v5}
+\begin{cl}
+  \item \textbf{Term:} \texttt{screen-256color} + truecolor
+  \item \textbf{Scrollback:} 10000 lines; trailing blanks trimmed (compacthist)
+  \item \textbf{Logging ON} for every window $\rightarrow$ \texttt{screenlog.<session>.<n>}, flushed every 5s, timestamped
+  \item \textbf{Monitoring OFF} by default (\texttt{C-a M} per window)
+  \item \textbf{Mouse tracking OFF}: terminal drag-to-select keeps working
+  \item \textbf{Flow control OFF}: Ctrl-S won't freeze the terminal
+  \item \textbf{altscreen ON}: vim/less leave no scrollback clutter
+  \item \textbf{autodetach ON}; startup message OFF
+  \item dead displays don't block others (nonblock)
+  \item login shell = \texttt{\$SHELL}; default title ``shell''
+  \item messages/standout color = bright green (\texttt{rendition so 10})
+\end{cl}
+
+% ============ STATUS LINE ============
+\cheat{s4}{Status Line Layout}
+\begin{cl}
+  \item \textbf{Caption} (bottom of region):\\ \texttt{[host] [session] [load 1/5/15m] [date HH:MM]}\\ load refreshed every 10s (backtick workaround for broken \texttt{\%l})
+  \item \textbf{Hardstatus} (very last line):\\ window list; current window \texttt{[n title]} in brackets, bold
+\end{cl}
+
+\end{multicols}
+\end{document}

@@ -1,0 +1,296 @@
+\documentclass[9pt,landscape,a4paper]{extarticle}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,landscape,margin=0.85cm]{geometry}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{parskip}
+\usepackage{tikz}
+\usepackage{needspace}
+
+% --- monokai-inspired palette ---
+\definecolor{mkpink}{HTML}{F92672}
+\definecolor{mkblue}{HTML}{1B6FB3}
+\definecolor{mkgreen}{HTML}{3A9D23}
+\definecolor{mkorange}{HTML}{C26F00}
+\definecolor{mkdark}{HTML}{272822}
+\definecolor{keygray}{HTML}{ECECEC}
+\definecolor{rule}{HTML}{BBBBBB}
+
+\setlength{\columnsep}{0.6cm}
+\raggedcolumns
+\renewcommand{\arraystretch}{0.9}
+\setlength{\parindent}{0pt}
+\pagestyle{empty}
+
+\newcommand{\bsl}{\textbackslash}
+\newcommand{\tld}{\textasciitilde}
+
+% colored section bar spanning a column
+\newcommand{\cheat}[2]{%
+  \needspace{4\baselineskip}%
+  \par\smallskip
+  {\setlength{\fboxsep}{3pt}%
+   \noindent\colorbox{#1}{\makebox[\dimexpr\columnwidth-2\fboxsep\relax][l]{\bfseries\color{white}#2}}}%
+  \par\smallskip}
+
+% key/description table
+\newcommand{\kt}[1]{%
+  \begin{tabular}{@{}>{\ttfamily\footnotesize}p{2.55cm}@{\hspace{5pt}}>{\raggedright\arraybackslash\footnotesize}p{5.4cm}@{}}
+  #1
+  \end{tabular}\par}
+
+% remapped by this config
+\newcommand{\my}[1]{\textcolor{mkpink}{\bfseries #1}}
+
+% compact bullet list
+\newenvironment{cl}{\begin{itemize}[leftmargin=1.1em,itemsep=1pt,topsep=1pt,parsep=0pt,label=\textcolor{mkpink}{\footnotesize$\bullet$}]\footnotesize}{\end{itemize}}
+
+\begin{document}
+
+% ---- title banner ----
+{\setlength{\fboxsep}{6pt}%
+\noindent\colorbox{mkdark}{\makebox[\dimexpr\textwidth-2\fboxsep\relax][l]{%
+  \color{white}\Large\bfseries Vim Configuration Cheatsheet\quad
+  \normalsize\mdseries\color{mkpink}\tld/.vimrc + \tld/.gvimrc \;\textbar\; shared with Neovim \;\textbar\; \textbf{Leader} = \texttt{\bsl} \;\textbar\; theme: monokai}}}
+\vspace{4pt}
+
+\begin{multicols}{3}
+
+% ============ SEARCH ============
+\cheat{mkpink}{Search \& Highlight}
+\kt{
+/ & search fwd (very magic \bsl v) \\
+? & search back (very magic \bsl v) \\
+\bsl<Space> & clear highlight + redraw \\
+}
+\footnotesize\textit{ignore case unless a capital is typed; incremental; results highlighted; wraps around file.}\par
+
+% ============ BUFFERS ============
+\cheat{mkblue}{Buffers \quad\small(prefix \texttt{\bsl b})}
+\kt{
+\bsl bn \quad \bsl bp & next / previous buffer \\
+\bsl bf \quad \bsl bl & first / last buffer \\
+\bsl bc & new empty buffer (:enew) \\
+:ls \quad :buffers & list buffers (\%{} cur, \# alt, + mod) \\
+:b N & go to buffer number N \\
+:b name<Tab> & go to buffer by (partial) name \\
+Ctrl-\textasciicircum & toggle alternate buffer (:b\#) \\
+N Ctrl-\textasciicircum & go to buffer N \\
+:e file & edit file in a new buffer \\
+:badd file & add to list, don't open \\
+:bd \quad :bd N & delete (unload) buffer \\
+:bd! & delete, discard changes \\
+:bw & wipe buffer completely \\
+:\%bd|e\# & close all buffers but current \\
+:sb N \quad :vert sb N & open buffer N in h/v split \\
+:ball \quad :vert ball & one window per buffer \\
+:bufdo cmd & run cmd in every buffer \\
+:wa \quad :qa & write / quit all buffers \\
+:bm & next modified buffer \\
+}
+
+% ============ TABS ============
+\cheat{mkblue}{Tabs \quad\small(prefix \texttt{\bsl t})}
+\kt{
+\bsl tn \quad \bsl tp & next / previous tab \\
+\bsl tf \quad \bsl tl & first / last tab \\
+\bsl tc & new tab (type file name) \\
+gt \quad gT & next / previous tab \\
+N gt & go to tab number N \\
+g<Tab> & go to last-accessed tab \\
+:tabs & list tabs and their windows \\
+:tabe file & open file in a new tab \\
+:tab sb N & open buffer N in a new tab \\
+:tabc \quad :tabo & close tab / close all others \\
+:tabm N & move tab after position N \\
+:tabm +1 \quad -1 & move tab right / left \\
+Ctrl-w T & move current split to new tab \\
+:tab split & copy window into a new tab \\
+:tabdo cmd & run cmd in every tab \\
+vim -p f1 f2 & open files in tabs \\
+}
+
+% ============ SPLITS ============
+\cheat{mkgreen}{Windows \& Splits}
+\kt{
+Ctrl-h \quad Ctrl-l & focus split left / right \\
+Ctrl-j \quad Ctrl-k & focus split below / above \\
+:sp \quad Ctrl-w s & horizontal split \\
+:vs \quad Ctrl-w v & vertical split \\
+:sp f \quad :vs f & open file f in a new split \\
+:new \quad :vnew & split with empty buffer \\
+Ctrl-w w \quad W & cycle windows fwd / back \\
+Ctrl-w p & go to previous window \\
+Ctrl-w t \quad b & go to top / bottom window \\
+Ctrl-w c \quad :q & close window \\
+Ctrl-w o \quad :on & close all other windows \\
+Ctrl-w H J K L & move window far left/down/up/right \\
+Ctrl-w r \quad R & rotate windows down / up \\
+Ctrl-w x & swap with next window \\
+Ctrl-w = & make all windows equal size \\
+Ctrl-w + \quad - & taller / shorter (N prefix) \\
+Ctrl-w > \quad < & wider / narrower (N prefix) \\
+Ctrl-w \_ \quad | & maximize height / width \\
+:res N & set height to N \\
+:vert res N & set width to N \\
+Ctrl-w f & open file under cursor in split \\
+Ctrl-w ] & open tag under cursor in split \\
+:windo cmd & run cmd in every window \\
+}
+\footnotesize\textit{new splits open to the right and below.}\par
+
+\columnbreak
+
+% ============ MOTION ============
+\cheat{mkgreen}{Motion \& Insert}
+\kt{
+j \quad k & down / up by \emph{screen} line (n/v) \\
+5j \quad 5k & with a count: by \emph{real} lines \\
+Down\, Up & by screen line (n/v/i) \\
+Alt-Right & word forward (i/n/v) \\
+Alt-Left & word back (i/n/v) \\
+jj & leave insert mode (Esc) \\
+Alt-Bksp & delete previous word (ins) \\
+}
+
+% ============ TOOLS ============
+\cheat{mkorange}{Tools \& Sidebars}
+\kt{
+\bsl d & define word under cursor \\
+ & \quad(macOS Dictionary.app) \\
+\bsl m & toggle marks sidebar \\
+\bsl nn & toggle file tree (NERDTree) \\
+\bsl nf & reveal file in tree \\
+\bsl tt & toggle tag outline (Tagbar) \\
+}
+
+% ============ FZF ============
+\cheat{mkorange}{Fuzzy Find \quad\small(fzf)}
+\kt{
+Ctrl-p & find files (:Files) \\
+\bsl f & grep in files (:Rg) \\
+}
+
+% ============ TERMINAL / CLAUDE ============
+\cheat{mkpink}{Terminal \& Claude Code \quad\small(Vim only)}
+\kt{
+Esc & terminal $\rightarrow$ Normal mode \\
+ & \quad(not in Claude / fzf windows) \\
+Ctrl-\bsl & toggle Claude split (n/term) \\
+Ctrl-w z & zoom / restore Claude \\
+\bsl cC \quad \bsl cV & continue / verbose session \\
+\bsl ce \quad \bsl cf & explain / fix (n/v) \\
+\bsl cr \quad \bsl ct & refactor / test (n/v) \\
+\bsl cd \quad \bsl cn & document / rename (n/v) \\
+\bsl cR \quad \bsl cG & review diff / commit msg \\
+\bsl cc & chat \\
+}
+\footnotesize\textit{\texttt{:Claude <Tab>} lists all sub-commands. Terminal shell: Homebrew bash.}\par
+
+\end{multicols}
+\newpage
+\begin{multicols}{3}
+
+% ============ CTRL KEYS (NORMAL) ============
+\cheat{mkdark}{Ctrl Keys \quad\small(Normal mode; \my{pink} = this config)}
+\kt{
+Ctrl-a \quad Ctrl-x & increment / decrement number \\
+Ctrl-b \quad Ctrl-f & page up / down \\
+Ctrl-u \quad Ctrl-d & half page up / down \\
+Ctrl-y \quad Ctrl-e & scroll view up / down one line \\
+Ctrl-o \quad Ctrl-i & jump list back / fwd (Ctrl-i = Tab) \\
+Ctrl-n & down a line (= j) \\
+Ctrl-m & next line start (= Enter) \\
+\my{Ctrl-h} & \my{focus split left} \\
+\my{Ctrl-j} & \my{focus split below} \\
+\my{Ctrl-k} & \my{focus split above} \\
+\my{Ctrl-l} & \my{focus split right} (redraw: \texttt{\bsl<Space>}) \\
+\my{Ctrl-p} & \my{find files (:Files)} \\
+\my{Ctrl-\bsl} & \my{toggle Claude split} \\
+Ctrl-r & redo \\
+Ctrl-v \quad Ctrl-q & visual block mode \\
+Ctrl-g & show file name + position \\
+Ctrl-] & jump to tag under cursor \\
+Ctrl-t & pop tag stack (go back) \\
+Ctrl-\textasciicircum & alternate buffer \\
+Ctrl-w & window command prefix \\
+Ctrl-c \quad Ctrl-[ & cancel / Esc \\
+Ctrl-z & suspend Vim (\texttt{fg} to resume) \\
+Ctrl-s & unused (terminal XOFF) \\
+}
+\footnotesize\textit{a count prefixes most: \texttt{5 Ctrl-a}, \texttt{3 Ctrl-o}.}\par
+
+% ============ CTRL KEYS (INSERT) ============
+\cheat{mkdark}{Ctrl Keys \quad\small(Insert mode)}
+\kt{
+\my{Ctrl-h} & \my{backspace (auto-pairs: deletes pair)} \\
+Ctrl-w & delete word before (= Alt-Bksp) \\
+Ctrl-u & delete to line start \\
+Ctrl-t \quad Ctrl-d & indent / dedent line \\
+Ctrl-n \quad Ctrl-p & complete keyword next / prev \\
+Ctrl-x Ctrl-f & complete file name \\
+Ctrl-x Ctrl-l & complete whole line \\
+Ctrl-x Ctrl-o & omni completion (syntax) \\
+\my{Ctrl-r x} & \my{insert register x (peekaboo preview)} \\
+Ctrl-r = & insert expression result \\
+Ctrl-a & insert last inserted text \\
+Ctrl-@ & same, then leave insert \\
+Ctrl-y \quad Ctrl-e & copy char from line above / below \\
+Ctrl-o & run one Normal command \\
+Ctrl-v & insert next char literally \\
+Ctrl-k ab & digraph (\texttt{e:} = \"e, \texttt{a`} = \`a) \\
+Ctrl-g u & break undo sequence \\
+Ctrl-] & expand abbreviation \\
+Ctrl-i \quad Ctrl-j/m & Tab / new line \\
+Ctrl-c \quad Ctrl-[ & leave insert (Ctrl-c skips autocmds) \\
+}
+
+\columnbreak
+
+% ============ BEHAVIOR ============
+\cheat{mkpink}{Editor Behavior}
+\begin{cl}
+  \item \textbf{Indent:} real tabs, 4 wide; \texttt{smarttab}, \texttt{copyindent}
+  \item \textbf{Numbers:} absolute + relative line numbers
+  \item \textbf{Guides:} color column after \texttt{textwidth} (81); sign column always on; tabline always shown; 5 lines \texttt{scrolloff}
+  \item \textbf{Wrap:} soft-wrap at word breaks, \texttt{breakindent}, \texttt{showbreak} \texttt{\bsl\bsl}; \texttt{textwidth} 80, no auto-wrap while typing (\texttt{gq} reflows)
+  \item \textbf{Invisibles:} tabs \& trailing spaces shown
+  \item \textbf{Folding:} by indent, all open at start (\texttt{zi} enables)
+  \item \textbf{Cmdline:} \texttt{wildmenu}; Tab = longest match + list, then cycle
+  \item \textbf{Buffers:} hidden (switch without saving)
+  \item \textbf{Auto save:} all buffers written on focus lost; files changed on disk reloaded on focus back
+  \item \textbf{Clipboard:} system clipboard for yank/delete/put
+  \item \textbf{Undo:} persistent (Vim: \tld/.vim/undodir; nvim: its state dir)
+  \item \textbf{Spell:} auto-on for tex, markdown, text
+  \item \textbf{Mouse:} on in all modes; hold Option for native selection
+  \item \textbf{Misc:} bells off, modeline off (safety), truecolor, English messages, unix line endings, snappy Esc (10ms)
+\end{cl}
+
+% ============ PLUGINS ============
+\cheat{mkblue}{Plugins \quad\small(vim-plug)}
+\begin{cl}
+  \item \textbf{vim-monokai} --- colorscheme
+  \item \textbf{auto-pairs} --- auto-close \texttt{()[]\{\}""}
+  \item \textbf{vimtex} --- LaTeX (Skim preview; quickfix not focused; no math imaps)
+  \item \textbf{NERDTree} --- file explorer (opens on \texttt{vim <dir>}; closes Vim if last window)
+  \item \textbf{Tagbar} --- tag outline, in source order
+  \item \textbf{vim-signature} --- marks in gutter
+  \item \textbf{vim-markbar} --- marks sidebar
+  \item \textbf{vim-peekaboo} --- preview registers on \texttt{"}, \texttt{@}, Ctrl-R
+  \item \textbf{vim-airline} (+themes) --- status \& tab line, shows mode
+  \item \textbf{fzf + fzf.vim} --- fuzzy finder
+  \item \textbf{vim-claude-code} --- Claude Code in a split (Vim only)
+\end{cl}
+
+% ============ GUI ============
+\cheat{mkorange}{GUI \quad\small(MacVim / Neovide)}
+\begin{cl}
+  \item \textbf{Font:} Source Code Pro 16, line spacing 5
+  \item \textbf{MacVim} reads \tld/.gvimrc; \textbf{Neovide} reads \tld/.config/nvim/init.vim (Cmd key enabled)
+\end{cl}
+
+\end{multicols}
+\end{document}

@@ -1,0 +1,145 @@
+{
+  "agentPushNotifEnabled" : true,
+  "autoCompactEnabled" : true,
+  "editorMode" : "vim",
+  "effortLevel" : "medium",
+  "enabledPlugins" : {
+    "cc-plugin-you-should-know@builtin" : true,
+    "clangd-lsp@claude-plugins-official" : false,
+    "mattpocock-skills@claude-plugins-official" : false,
+    "warp@claude-code-warp" : true
+  },
+  "extraKnownMarketplaces" : {
+    "claude-code-warp" : {
+      "source" : {
+        "repo" : "warpdotdev\/claude-code-warp",
+        "source" : "github"
+      }
+    }
+  },
+  "hooks" : {
+    "Notification" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "PostToolUse" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "PreToolUse" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "SessionEnd" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "SessionStart" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "Stop" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "StopFailure" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "SubagentStop" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit" : [
+      {
+        "hooks" : [
+          {
+            "command" : "\"\/Users\/nardini\/.config\/iterm2\/it2\" handle-agent-hook",
+            "type" : "command"
+          }
+        ]
+      }
+    ]
+  },
+  "modelSettings" : {
+    "claude-opus-5" : {
+      "effortLevel" : "medium"
+    },
+    "claude-opus-5-5" : {
+      "effortLevel" : "medium"
+    },
+    "claude-sonnet-5" : {
+      "effortLevel" : "medium"
+    }
+  },
+  "permissions" : {
+    "defaultMode" : "auto"
+  },
+  "prefersReducedMotion" : false,
+  "statusLine" : {
+    "command" : "bash \/Users\/nardini\/.claude\/statusline-command.sh",
+    "hideVimModeIndicator" : true,
+    "refreshInterval" : 60,
+    "type" : "command"
+  },
+  "theme" : "dark",
+  "tui" : "fullscreen"
+}
