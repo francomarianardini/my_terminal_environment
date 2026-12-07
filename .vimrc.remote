@@ -1,0 +1,346 @@
+" ***** VIM file (remote version, targets Vim 8.0 on Linux servers) *****
+" author: Franco Maria Nardini (francomaria.nardini@isti.cnr.it)
+"
+" Derived from the local ~/.vimrc. Differences:
+"  - no Neovim branches, no macOS-only bits (Homebrew paths, Dictionary.app,
+"    Skim, gtar)
+"  - features newer than Vim 8.0 are guarded with has()/exists()
+"  - plugins that need a newer Vim are dropped or swapped:
+"      LunarWatcher/auto-pairs -> jiangmiao/auto-pairs (works on old Vims)
+"      vimtex, vim-claude-code -> removed
+"  - vim-plug is bootstrapped if missing; missing plugins never break startup
+
+
+" ***** main behavior *****
+set nocompatible
+set encoding=utf-8
+" the locale may not be installed on the server: don't fail if it isn't
+silent! language messages en_US.UTF-8
+set nomodeline
+set fileformats=unix,dos
+
+
+" ***** general options *****
+set scrolloff=5
+set notitle
+set noshowmode
+set showmatch
+set matchtime=3
+set showcmd
+set hidden
+set wildmenu
+set wildmode=longest:list,full
+if exists('+belloff')
+	set belloff=all
+else
+	set noerrorbells visualbell t_vb=
+endif
+set nostartofline
+
+if has('mouse')
+	set mouse=a
+	" sgr mouse codes allow clicks beyond column 223 (nvim has no 'ttymouse')
+	if has('nvim')
+		" nothing to do
+	elseif has('mouse_sgr')
+		set ttymouse=sgr
+	else
+		set ttymouse=xterm2
+	endif
+endif
+" servers usually have no X11/clipboard support: only use it when available
+if has('clipboard')
+	set clipboard^=unnamed,unnamedplus
+endif
+
+set noruler
+set colorcolumn=+1
+set backspace=indent,eol,start
+set cmdheight=1
+set showtabline=2
+set number
+set relativenumber
+set nrformats-=octal
+if exists('+signcolumn')
+	set signcolumn=yes
+endif
+
+" make sure ~/.vim exists (viminfo and undodir live there)
+if !isdirectory(expand('~/.vim'))
+	call mkdir(expand('~/.vim'), 'p', 0700)
+endif
+" nvim: shada and undo formats differ from Vim's, so keep nvim's own locations
+if has('nvim')
+	set shada='50,f0,<1000,s100,:20
+else
+	set viminfo='50,f0,<1000,s100,:20,n~/.vim/viminfo
+endif
+
+if has('persistent_undo')
+	set undofile
+	if !has('nvim')
+		set undodir=~/.vim/undodir
+	endif
+	set undoreload=10000
+	if !isdirectory(expand(&undodir))
+		call mkdir(expand(&undodir), 'p', 0700)
+	endif
+endif
+set undolevels=1000
+
+
+" ***** auto save/read on focus change *****
+" note: Vim 8.0 gets focus events only in the GUI, so in a terminal this
+" mostly acts on BufEnter
+set autoread
+augroup AutoSave
+  autocmd!
+  autocmd FocusLost * silent! wa
+  autocmd FocusGained,BufEnter * silent! checktime
+augroup END
+
+
+" ***** spell checking *****
+augroup spell_filetypes
+  autocmd!
+  autocmd FileType tex,markdown,text setlocal spell
+augroup END
+
+
+" ***** folding options *****
+set foldmethod=indent
+set foldnestmax=10
+set nofoldenable
+set foldlevel=2
+
+
+" ***** indentation options *****
+set noexpandtab
+set smarttab
+set tabstop=4
+set shiftwidth=4
+set softtabstop=4
+set copyindent
+" Vim 8.0 already handles bracketed paste in xterm-like terminals; F2 toggles
+" paste mode as a fallback (e.g. inside tmux/screen)
+if exists('+pastetoggle')
+	set pastetoggle=<F2>
+endif
+
+
+" **** searching and replacing *****
+set ignorecase
+set smartcase
+set incsearch
+set hlsearch
+set wrapscan
+
+
+" ***** long lines and wrapping *****
+set wrap
+set linebreak
+set textwidth=80
+if exists('+breakindent')
+	set breakindent
+endif
+set showbreak=\\\\
+set formatoptions=qrn1j
+
+
+" ***** print invisible chars *****
+set list listchars=tab:>-,trail:.,extends:>,precedes:<
+
+
+" ***** leader key *****
+let mapleader='\'
+
+
+" ***** remapping keys for better search *****
+nnoremap / /\v
+xnoremap / /\v
+nnoremap ? ?\v
+xnoremap ? ?\v
+nnoremap <silent> <Leader><space> :nohlsearch<Bar>redraw!<CR>
+
+
+" ***** remapping buffer movements *****
+nnoremap <Leader>bc :enew<CR>
+nnoremap <Leader>bn :bnext<CR>
+nnoremap <Leader>bp :bprev<CR>
+nnoremap <Leader>bf :bfirst<CR>
+nnoremap <Leader>bl :blast<CR>
+
+
+" ***** remapping tab movements *****
+nnoremap <Leader>tc :tabnew<Space>
+nnoremap <Leader>tn :tabnext<CR>
+nnoremap <Leader>tp :tabprev<CR>
+nnoremap <Leader>tf :tabfirst<CR>
+nnoremap <Leader>tl :tablast<CR>
+
+
+" ***** split behavior and movements *****
+set splitright
+set splitbelow
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+
+" ***** remapping keys to move by screen lines *****
+nnoremap <expr> j v:count ? 'j' : 'gj'
+nnoremap <expr> k v:count ? 'k' : 'gk'
+xnoremap <expr> j v:count ? 'j' : 'gj'
+xnoremap <expr> k v:count ? 'k' : 'gk'
+nnoremap <Down> gj
+nnoremap <Up> gk
+xnoremap <Down> gj
+xnoremap <Up> gk
+inoremap <Down> <C-o>gj
+inoremap <Up> <C-o>gk
+
+
+" ***** alt+right / alt+left word motion, alt+backspace word delete *****
+" (iTerm2 sends the same bytes over ssh)
+set ttimeout
+set ttimeoutlen=10
+" nvim parses Alt natively, Vim needs the key codes bound to the raw bytes
+if !has('nvim')
+	execute "set <M-F>=\<Esc>F"
+	execute "set <M-B>=\<Esc>B"
+	execute "set <F37>=\<Esc>\x7f"
+	inoremap <F37> <C-w>
+else
+	inoremap <A-BS> <C-w>
+endif
+inoremap <M-F> <C-o>w
+inoremap <M-B> <C-o>b
+nnoremap <M-F> <S-Right>
+nnoremap <M-B> <S-Left>
+xnoremap <M-F> <S-Right>
+xnoremap <M-B> <S-Left>
+
+
+" ***** remapping ESC to 'jj' *****
+inoremap jj <ESC>
+
+
+" ***** terminal window (only if this Vim has +terminal) *****
+if has('terminal') || has('nvim')
+	function! s:TerminalEsc() abort
+		if &filetype ==# 'fzf'
+			return "\<Esc>"
+		endif
+		return has('nvim') ? "\<C-\>\<C-n>" : "\<C-W>N"
+	endfunction
+	tnoremap <expr> <Esc> <SID>TerminalEsc()
+endif
+
+
+" ***** plugin manager: vim-plug *****
+" install vim-plug on first start if curl is available
+let s:plug_file = expand('~/.vim/autoload/plug.vim')
+if !filereadable(s:plug_file) && executable('curl')
+	silent execute '!curl -fsLo ' . shellescape(s:plug_file) . ' --create-dirs '
+		\ . 'https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+	if filereadable(s:plug_file)
+		augroup plug_bootstrap
+			autocmd!
+			autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
+		augroup END
+	endif
+endif
+
+if filereadable(s:plug_file)
+	call plug#begin('~/.vim/plugged')
+	Plug 'crusoexia/vim-monokai'
+	" the original auto-pairs (LunarWatcher's fork needs a much newer Vim)
+	Plug 'jiangmiao/auto-pairs'
+	Plug 'preservim/nerdtree', { 'on': ['NERDTree', 'NERDTreeToggle', 'NERDTreeFind'] }
+	Plug 'preservim/tagbar'
+	Plug 'kshenoy/vim-signature'
+	Plug 'Yilin-Yang/vim-markbar'
+	Plug 'junegunn/vim-peekaboo'
+	Plug 'vim-airline/vim-airline'
+	Plug 'vim-airline/vim-airline-themes'
+	Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+	Plug 'junegunn/fzf.vim'
+	call plug#end()
+else
+	filetype plugin indent on
+	syntax enable
+endif
+
+
+" ***** per-filetype overrides *****
+augroup filetype_overrides
+  autocmd!
+  autocmd FileType tex,markdown,c,python,text setlocal formatoptions=qrn1j
+augroup END
+
+
+" ***** colorscheme customization *****
+" true colors only when supported; inside tmux/screen Vim doesn't set the
+" escape codes by itself
+if has('termguicolors')
+	if &term =~# '^\(screen\|tmux\)'
+		let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+		let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+	endif
+	set termguicolors
+endif
+augroup custom_highlights
+  autocmd!
+  autocmd ColorScheme * highlight Directory term=NONE cterm=NONE gui=NONE
+  autocmd ColorScheme * highlight SignatureMarkText guifg=White ctermfg=White
+  if has('terminal') && !has('nvim')
+    autocmd ColorScheme * highlight! link Terminal Normal
+  endif
+augroup END
+" silent!: don't error out before the plugins are installed
+silent! colorscheme monokai
+
+
+" ***** LaTeX *****
+" vimtex is not loaded here; still avoid the 'plaintex' filetype
+let g:tex_flavor = "latex"
+
+
+" ***** NERDtree customization *****
+nnoremap <Leader>nn :NERDTreeToggle<CR>
+nnoremap <Leader>nf :NERDTreeFind<CR>
+augroup nerdtree_auto
+  autocmd!
+  autocmd BufEnter * if tabpagenr('$') == 1 && winnr('$') == 1 && exists('b:NERDTree') && b:NERDTree.isTabTree() | call feedkeys(":quit\<CR>:\<BS>") | endif
+  autocmd StdinReadPre * let s:std_in=1
+  autocmd VimEnter * if argc() == 1 && isdirectory(argv()[0]) && !exists("s:std_in") | exe 'NERDTree' argv()[0] | wincmd p | ene | endif
+augroup END
+let g:NERDTreeChDirMode = 2
+
+
+" ***** tagbar customization *****
+nnoremap <Leader>tt :TagbarToggle<CR>
+let g:tagbar_sort = 0
+
+
+" ***** vim-markbar customization *****
+let g:markbar_persist_mark_names = v:false
+nmap <Leader>m <Plug>ToggleMarkbar
+
+
+" ***** vim-airline customization *****
+let g:airline_symbols_ascii = 1
+let g:airline#extensions#tabline#enabled = 1
+let g:airline#extensions#tabline#buffer_min_count = 1
+let g:airline#extensions#tabline#tab_min_count = 1
+let g:airline#extensions#tabline#formatter = 'unique_tail'
+
+
+" ***** FZF customization *****
+" Vim 8.0 has no popup windows: open fzf in a bottom split instead
+if !has('popupwin')
+	let g:fzf_layout = { 'down': '40%' }
+endif
+nnoremap <C-p> :Files<Cr>
+nnoremap <Leader>f :Rg<CR>

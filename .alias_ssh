@@ -1,0 +1,99 @@
+# MAC a CASA
+alias pleione-casa='ssh nardini@192.168.1.202'
+alias celeno-casa='ssh nardini@192.168.1.201'
+
+# CNR - GESTITI DA FM
+#alias novello='ssh nardini@novello.isti.cnr.it'
+#alias node1.novello='ssh nardini@node1.novello.isti.cnr.it'
+#alias node2.novello='ssh nardini@node2.novello.isti.cnr.it'
+#alias node3.novello='ssh nardini@node3.novello.isti.cnr.it'
+#alias node4.novello='ssh nardini@node4.novello.isti.cnr.it'
+#alias node5.novello='ssh nardini@node5.novello.isti.cnr.it'
+#alias vinello='ssh nardini@vinello.isti.cnr.it'
+#alias barilotto='ssh nardini@barilotto.isti.cnr.it'
+#alias tokaji-fca='ssh fcastuff@tokaji.isti.cnr.it'
+#alias cannonau='ssh nardini@cannonau.isti.cnr.it'
+#alias anna='ssh nardini@anna.isti.cnr.it'
+#alias rojo='ssh nardini@rojo.isti.cnr.it'
+#alias ornellaia='ssh nardini@ornellaia.isti.cnr.it'
+#alias conero='ssh nardini@conero.isti.cnr.it'
+#alias backup='ssh nardini@backup.hpc.isti.cnr.it'
+#alias backup-backup='ssh backuppc@backup.hpc.isti.cnr.it'
+#alias nuraghe='ssh -Y nardini@nuraghe.isti.cnr.it'
+alias cignale='ssh nardini@cignale.isti.cnr.it'
+#alias sassicaia='ssh nardini@sassicaia.isti.cnr.it'
+#alias rubino='ssh nardini@rubino.isti.cnr.it'
+#alias prosecco='ssh nardini@prosecco.isti.cnr.it'
+alias bruciato='ssh nardini@bruciato.isti.cnr.it'
+alias bruciato-jupyhub='ssh jupyterhub@bruciato.isti.cnr.it'
+#alias etna='ssh nardini@etna.isti.cnr.it'
+alias vesuvio='ssh nardini@vesuvio.isti.cnr.it'
+alias hpccloud='ssh nardini@hpccloud.isti.cnr.it'
+alias hpccloud-root='ssh root@hpccloud.isti.cnr.it'
+alias barbera1='ssh nardini@barbera1.isti.cnr.it'
+alias barbera2='ssh nardini@barbera2.isti.cnr.it'
+alias barbera3='ssh nardini@barbera3.isti.cnr.it'
+alias barbera4='ssh nardini@barbera4.isti.cnr.it'
+# passerina.isti.cnr.it (CNAME) -> gewurztraminer.isti.cnr.it
+#alias passerina='ssh nardini@gewurztraminer.isti.cnr.it'
+alias cucciolo='ssh nardini@cucciolo.isti.cnr.it'
+alias cucciolo-seismic='ssh seismic@cucciolo.isti.cnr.it'
+alias cucciolone='ssh nardini@cucciolone.isti.cnr.it'
+alias cucciolone-seismic='ssh seismic@cucciolone.isti.cnr.it'
+alias rossese='ssh nardini@rossese.isti.cnr.it'
+
+# FRONTEND machines
+#alias pomino='ssh nardini@pomino.isti.cnr.it'
+alias frontend-nardini='ssh nardini@frontend-machine.hpc.cloud.isti.cnr.it'
+alias enresfood='ssh ubuntu@enresfood.hpc.cloud.isti.cnr.it'
+alias ecir2025='ssh francomaria.nardini@ecir2025.eu'
+
+# macchine UNIPI (Rossano) in sala macchine CED ISTI
+alias xor='ssh nardini@xor.isti.cnr.it'
+alias xor-jupy='ssh jupyterhub@xor.isti.cnr.it'
+alias zipottero='ssh nardini@zipottero.isti.cnr.it'
+alias cartizze='ssh nardini@cartizze.isti.cnr.it'
+
+# macchine UNIPI (Rossano) pagate su fondi a mezzo
+alias tokaji='ssh nardini@tokaji.isti.cnr.it'
+#alias tokaji-shared='ssh shared_account@tokaji.isti.cnr.it'
+
+# macchine UNIPI (Rossano)
+#alias and-unipi='ssh nardini@and.di.unipi.it'
+
+# virtual machines (su nuraghe.isti.cnr.it)
+#alias trip-ubuntu='ssh ubuntu@tripbuilder.isti.cnr.it'
+#alias devel-ubuntu='ssh ubuntu@146.48.81.253'
+
+# macchine ARTES - IIT
+alias artes1='ssh francomaria@artes1.iit.cnr.it'
+alias artes2='ssh francomaria@artes2.iit.cnr.it'
+alias artes3='ssh francomaria@artes3.iit.cnr.it'
+
+# AI@EDGE
+alias dgx-edge='ssh francomarianardini@edge-nd1.isti.cnr.it'
+alias dgx-unipi='ssh francomaria.nardini@sobigdatadgx.unipi.it'
+alias master-edge='ssh francomaria.nardini@edge-mst1.isti.cnr.it'
+#alias master-edge-login='ssh -X francomaria.nardini@edge-mst1.isti.cnr.it'
+
+# CLUSTER NAPOLI
+#alias icar-cluster='ssh francomarianardini@172.16.3.10'
+
+# NON GESTITE DA FM
+alias beast='ssh francomaria@beast.iit.cnr.it'
+alias wolverine='ssh francomaria@wolverine.iit.cnr.it'
+alias storm='ssh francomaria@storm.iit.cnr.it'
+#alias xavier='ssh francomaria@xavier.iit.cnr.it'
+#alias beast_jlab='nohup ssh -N -f -L localhost:9999:localhost:9999 francomaria@beast.iit.cnr.it'
+
+# TISCALI
+#alias ranking1='ssh cnr@ranking-1.istella.sys'
+#alias ranking2='ssh cnr@ranking-2.istella.sys'
+#alias ranking3='ssh cnr@ranking-3.istella.sys'
+
+# CINECA (LEONARDO)
+#alias leonardo='ssh fnardini@login.leonardo.cineca.it'
+#alias leonardo01='ssh fnardini@login01-ext.leonardo.cineca.it'
+#alias leonardo02='ssh fnardini@login02-ext.leonardo.cineca.it'
+#alias leonardo05='ssh fnardini@login05-ext.leonardo.cineca.it'
+#alias leonardo07='ssh fnardini@login07-ext.leonardo.cineca.it'

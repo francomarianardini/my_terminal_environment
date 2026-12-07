@@ -1,0 +1,198 @@
+# current used Python version, needed in PATH below
+PYTHON_VERSION="3.11"
+
+# setting PATH
+# STEP 0: path_helper
+eval "$(/usr/libexec/path_helper)"
+# STEP 1: Setting env for Brew
+eval "$(/opt/homebrew/bin/brew shellenv)"
+# STEP 2: Specific version of Python (3.11)
+export PATH=$(brew --prefix python@${PYTHON_VERSION})/libexec/bin:$PATH
+# STEP 3: Java JDK
+export PATH="$PATH:${HOMEBREW_REPOSITORY}/opt/openjdk/bin"
+# STEP 4: JetBrains Toolbox App
+export PATH="$PATH:/Users/nardini/Library/Application Support/JetBrains/Toolbox/scripts"
+# STEP 5: Claude Code
+export PATH="$HOME/.local/bin:$PATH"
+# STEP 6: Antigravity
+# Antigravity CLI install
+export PATH="/Users/nardini/.local/bin:$PATH"
+# Antigravity IDE
+export PATH="/Users/nardini/.antigravity-ide/antigravity-ide/bin:$PATH"
+
+# JAVA env
+# installed via Brew
+export JAVA_HOME="${HOMEBREW_REPOSITORY}/opt/openjdk"
+
+# setting the TERM type
+export TERM=xterm-256color
+
+# Gemini Code Assist (Enterprise, ISTI-CNR)
+export GOOGLE_CLOUD_PROJECT="isti-cnr"
+
+# Preferred editor for local and remote sessions
+export EDITOR="${HOMEBREW_REPOSITORY}/bin/vim"
+export VISUAL="$EDITOR"
+
+# SETTING UP "TAB"
+export TAB=$'\t'
+
+# LESS - UTF-8 ENCODING
+export LESSCHARSET=utf-8
+
+# LESS - no problems when less-ing screen log files with a lot of encoded chars
+#export LESS="-rN" # adding line numbers
+export LESS="-r"
+
+# LANG and LC_ALL to US, UTF-8
+export LANG=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
+
+# time visualization for history
+export HISTTIMEFORMAT="%d-%m-%y %T "
+
+# in case LC_ALL=C is needed it can be set on a per-command basis
+#export LC_ALL=C
+
+# BASH AND ZSH LINES OF HISTORY SAVED
+export HISTSIZE=100000
+export SAVEHIST=100000
+
+# SOME USEFUL ALIASES
+alias ll='ls -lthr'
+alias la='ls -alh'
+alias df='df -h'
+
+alias rm='rm -i'
+alias cp='cp -i'
+alias mv='mv -i'
+
+alias fdir='find . -type d -name'
+alias ff='find . -type f -name'
+
+alias jlab='jupyter lab --no-browser --port 9000'
+alias mvim='/Applications/MacVim.app/Contents/bin/mvim'
+alias nvim-rs='/opt/homebrew/bin/nvim --listen localhost:12345'
+#removed neovim-qt
+#alias nvim-qt-rs='/opt/homebrew/bin/nvim-qt -- --listen localhost:12345'
+#alias neovide='/Applications/neovide.app/Contents/MacOS/neovide'
+#alias vimr='/Applications/VimR.app/Contents/MacOS/VimR'
+
+alias pat_gh='cat ~/.ssh/pat_github | pbcopy'
+
+alias passgen='openssl rand -base64 12'
+
+alias screen='screen -c ~/.screenrc_v5'
+
+# CLAUDE
+alias claude='claude --verbose'
+alias claude-cnr='CLAUDE_CONFIG_DIR=~/.claude-cnr claude --verbose'
+
+# SSH key path
+export SSH_KEY_PATH="$HOME/.ssh/id_rsa"
+
+# a new pager for colorful man pages
+export PAGER="${HOMEBREW_REPOSITORY}/bin/most"
+
+# adding Z script
+. `${HOMEBREW_REPOSITORY}/bin/brew --prefix`/etc/profile.d/z.sh
+
+# Rust environment
+. "$HOME/.cargo/env"
+
+# copy to local clipboard (even if used on remote servers)
+copy() {
+  # ---- Configurable limit (bytes before base64) ----
+  max_bytes=102400   # 100 KB safe default
+
+  # ---- Read input ----
+  if [ -n "$1" ] && [ -f "$1" ]; then
+    input=$(cat -- "$1")
+  else
+    input=$(cat)
+  fi
+
+  # ---- If local machine, use pbcopy ----
+  if [ -z "$SSH_CONNECTION" ]; then
+    printf "%s" "$input" | pbcopy
+    return
+  fi
+
+  # ---- Size check ----
+  byte_count=$(printf "%s" "$input" | wc -c | tr -d ' ')
+
+  if [ "$byte_count" -gt "$max_bytes" ]; then
+    echo "Content too large for OSC52 (${byte_count} bytes)."
+    echo "Limit is ${max_bytes} bytes."
+    echo "Use: ssh user@host \"command\" | pbcopy"
+    return 1
+  fi
+
+  # ---- Detect OSC52 support ----
+  supports_osc52=false
+
+  case "$TERM_PROGRAM" in
+    iTerm.app|Apple_Terminal|WarpTerminal)
+      supports_osc52=true
+      ;;
+  esac
+
+  case "$TERM" in
+    xterm*|screen*|tmux*|alacritty*)
+      supports_osc52=true
+      ;;
+  esac
+
+  if [ "$supports_osc52" != true ]; then
+    echo "OSC52 not supported by this terminal."
+    printf "%s\n" "$input"
+    return 1
+  fi
+
+  # ---- Encode safely (no wrapping) ----
+  b64=$(printf "%s" "$input" | base64 | tr -d '\r\n')
+
+  # ---- Send OSC52 (tmux-safe) ----
+  if [ -n "$TMUX" ]; then
+    printf '\033Ptmux;\033\033]52;c;%s\a\033\\' "$b64"
+  else
+    printf '\033]52;c;%s\a' "$b64"
+  fi
+}
+
+# paste from local clipboard
+paste() {
+  # ---- If local machine, use pbpaste ----
+  if [ -z "$SSH_CONNECTION" ]; then
+    pbpaste
+    return
+  fi
+
+  # ---- Detect OSC52 support ----
+  supports_osc52=false
+
+  case "$TERM_PROGRAM" in
+    iTerm.app|Apple_Terminal|WarpTerminal)
+      supports_osc52=true
+      ;;
+  esac
+
+  case "$TERM" in
+    xterm*|screen*|tmux*|alacritty*)
+      supports_osc52=true
+      ;;
+  esac
+
+  if [ "$supports_osc52" != true ]; then
+    echo "⚠ OSC52 clipboard paste not supported by this terminal."
+    echo "Use: pbpaste locally instead."
+    return 1
+  fi
+
+  # ---- Request clipboard via OSC52 ----
+  if [ -n "$TMUX" ]; then
+    printf '\033Ptmux;\033\033]52;c;?\a\033\\'
+  else
+    printf '\033]52;c;?\a'
+  fi
+}

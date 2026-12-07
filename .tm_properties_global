@@ -1,0 +1,27 @@
+# Version 1.0 -- Generated content!
+fontName         = SourceCodeProRoman-Regular
+fontSize         = 18
+showIndentGuides = true
+showInvisibles   = true
+showWrapColumn   = true
+spellingLanguage = en
+wrapColumn       = 0
+
+[ text ]
+showInvisibles   = true
+spellChecking    = true
+
+[ text.plain ]
+spellChecking    = true
+
+[ text.tabular ]
+showInvisibles   = true
+
+[ text.tabular.csv ]
+showInvisibles   = true
+
+[ text.tex ]
+spellChecking    = true
+
+[ text.tex.latex ]
+spellChecking    = true
